@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a teacher | ESL American Stylee</title>
+<meta name="claude:search" content="Teacher directory for an online English school's booking site. Visitors filter teachers by specialty and lesson length, see prices and the next open time in their own time zone, and open a profile to book. Cream page with white teacher cards, round initials avatars and red buttons.">
+<meta name="description" content="Find an ESL American Stylee teacher: founder coaching for professionals and a trained teacher team for young learners. See real open times in your time zone and book directly.">
+<link rel="canonical" href="https://eslamericanstylee.net/">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FFF8F0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="chrome-top"></div>
+<main class="wrap">
+  <section class="find-head">
+    <div>
+      <h1>Find your teacher.</h1>
+      <p class="lead">Every teacher is trained by our CELTA certified founder. Watch their introduction video, see their real open times in your time zone, and book directly.</p>
+    </div>
+    <div class="filters">
+      <div class="two">
+        <div><label class="f" for="len">Lesson length</label><select id="len"><option value="">Any length</option><option value="25">25 minutes</option><option value="50">50 minutes</option></select></div>
+        <div><label class="f" for="tod">Time of day</label><select id="tod"><option value="">Any time</option><option value="am">Morning</option><option value="pm">Afternoon</option><option value="eve">Evening</option></select></div>
+      </div>
+      <label class="f" for="tz" style="margin-top:12px">Your time zone</label>
+      <select id="tz"></select>
+    </div>
+  </section>
+  <div class="fchips" id="chips" role="group" aria-label="What do you want to learn?"></div>
+  <div id="list" class="tgrid" aria-live="polite"><div class="empty">Loading teachers...</div></div>
+  <section class="trust">
+    <div><strong>C1 English or higher</strong>Every team teacher is assessed in person by our founder before joining.</div>
+    <div><strong>Trained and certified</strong>All in English, CELTA based lesson stages, observed lessons before going live.</div>
+    <div><strong>Made for families</strong>Parents hold the account and can watch any lesson. Children never need an account.</div>
+  </section>
+</main>
+<div id="chrome-foot"></div>
+<script type="module" src="assets/pages/directory.js"></script>
+</body>
+</html>

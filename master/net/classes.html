@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group classes | ESL American Stylee</title>
+<meta name="claude:search" content="Group class schedule on an online English school's booking site. Visitors filter small-group courses and drop-in classes for kids, teens and adults, see dates in their own time zone, seats left and price, and book a seat. Cream page with white class cards and red buttons.">
+<meta name="description" content="Small group English classes online with ESL American Stylee teachers: weekly courses and drop-in classes for kids, teens and adults, up to 12 students.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FFF8F0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="chrome-top"></div>
+<main class="wrap">
+  <section class="find-head">
+    <div>
+      <h1>Group classes.</h1>
+      <p class="lead">Small groups, real conversation, the same method as our one-to-one lessons. Join one class, or book a weekly course with the same group and the same teacher.</p>
+    </div>
+    <div class="filters">
+      <label class="f" for="type">Type</label>
+      <select id="type"><option value="">Courses and drop-in classes</option><option value="course">Courses (same time every week)</option><option value="dropin">Drop-in classes</option></select>
+      <label class="f" for="tz" style="margin-top:12px">Your time zone</label>
+      <select id="tz"></select>
+    </div>
+  </section>
+  <div class="fchips" id="chips" role="group" aria-label="Who is the class for?"></div>
+  <div id="list" class="tgrid" aria-live="polite"><div class="empty">Loading classes...</div></div>
+  <section class="trust" id="how"></section>
+</main>
+<div id="chrome-foot"></div>
+<script type="module" src="assets/pages/groups.js"></script>
+</body>
+</html>

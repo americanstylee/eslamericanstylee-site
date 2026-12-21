@@ -1,0 +1,44 @@
+<div class="wrap pagehead"><h1>Placement test</h1><p>Free, friendly and about ten minutes long. From beginner to advanced.</p></div>
+<section class="pt-sec">
+  <div class="wrap">
+    <div class="pt-card" id="pt" aria-live="polite">
+      <div id="ptStart">
+        <h2 class="pt-h">Welcome! Let's find your level.</h2>
+        <div class="pt-parts">
+          <div><b>1</b><span>Grammar and vocabulary</span></div>
+          <div><b>2</b><span>Reading</span></div>
+          <div><b>3</b><span>Listening</span></div>
+          <div><b>4</b><span>Writing and speaking</span></div>
+        </div>
+                <p class="pt-lead">This short test shows us where your English is today, so your first lesson starts in exactly the right place. It takes about ten minutes, and there is nothing to prepare. The questions adjust as you go, so everyone sees something different.</p>
+        <ul class="pt-tips"><li>Answer on your own, without a dictionary.</li><li>Not sure? Choose "I'm not sure" rather than guessing. It makes your result more accurate.</li><li>Turn your sound on for the listening part, and allow the microphone for the speaking part.</li></ul>
+        <label class="pt-l" for="ptWho">Who is taking the test?</label>
+        <select id="ptWho">
+          <option value="adult">An adult</option>
+          <option value="teen">A teenager (13 to 17)</option>
+          <option value="child">A child (12 or younger)</option>
+        </select>
+        <label class="pt-l" for="ptGuess">How would you describe your English today?</label>
+        <select id="ptGuess">
+          <option value="2">Beginner: a few words and phrases</option>
+          <option value="3" selected>Intermediate: simple conversations</option>
+          <option value="4">Upper intermediate: most topics</option>
+          <option value="5">Advanced: English every day at work</option>
+        </select>
+        <button class="btn red pt-go" type="button" id="ptBegin">Start the test</button>
+        <p class="pt-small">Free, with no account needed.</p>
+      </div>
+      <div id="ptRun" hidden>
+        <div class="pt-top"><span id="ptPart">Part 1 of 4</span><span id="ptCount"></span></div>
+        <div class="pt-bar"><i id="ptBar"></i></div>
+        <div id="ptBody"></div>
+      </div>
+      <div id="ptDone" hidden></div>
+    </div>
+  </div>
+</section>
+<form name="placement-test" data-netlify="true" netlify-honeypot="company" enctype="multipart/form-data" hidden>
+  <input name="company"><input name="name"><input name="email"><input name="who"><input name="goal">
+  <input name="level"><input name="grammar_vocabulary"><input name="reading"><input name="listening">
+  <textarea name="writing"></textarea><textarea name="speaking"></textarea><textarea name="scoring_sheet"></textarea><textarea name="answers"></textarea><input type="file" name="recording">
+</form>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in | ESL American Stylee</title>
+<meta name="claude:search" content="Log in and sign up page for an online English school's booking site, with tabs for logging in, creating a student or parent account, joining as an invited teacher, and resetting a password. A bot check sits under each form. Cream page with one white card.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FFF8F0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="chrome-top"></div>
+<main class="wrap">
+  <div class="auth">
+    <h1 style="margin-bottom:14px" id="title">Welcome back.</h1>
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" data-v="login">Log in</button>
+      <button type="button" role="tab" data-v="signup">Create account</button>
+      <button type="button" role="tab" data-v="teacher">Teacher invite</button>
+      <button type="button" role="tab" data-v="demo" id="demoTab">Try samples</button>
+    </div>
+    <div class="card" id="card"></div>
+  </div>
+</main>
+<div id="chrome-foot"></div>
+<script type="module" src="assets/pages/login.js"></script>
+</body>
+</html>
