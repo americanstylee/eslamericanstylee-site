@@ -725,12 +725,20 @@ var BANK = {
     function one(){
       if(idx>=src.qs.length) return cb(lv,got);
       var q=src.qs[idx], text, after;
+      if(kind==='listening') S.playsLeft=2;
       if(kind==='reading'){ text='<div class="pt-text">'+esc(src.t)+'</div>'; }
       else{
         text='<div class="pt-listen"><button type="button" class="btn line" id="ptPlay">Play the recording</button><span id="ptPlays">You can play it twice.</span></div>';
-        after=function(){ var plays=S.playsLeft; var b=$('ptPlay');
-          if(plays<=0){b.disabled=true;$('ptPlays').textContent='No plays left.';}
-          b.addEventListener('click',function(){ if(S.playsLeft<=0)return; S.playsLeft--; speak(src.t,lv); $('ptPlays').textContent=S.playsLeft?'One more play left.':'No plays left.'; if(!S.playsLeft)b.disabled=true; });
+        after=function(){ var b=$('ptPlay'), msg=$('ptPlays');
+          if(S.playsLeft<=0){b.disabled=true;msg.textContent='You have heard it twice. Choose the best answer.';}
+          b.addEventListener('click',function(){ if(S.playsLeft<=0)return; b.disabled=true; msg.textContent='Playing...';
+            speak(src.t,lv,function(started){
+              if(!document.body.contains(b)) return;
+              if(started){ S.playsLeft--; }
+              if(!started){ msg.textContent='No sound played. Check that your volume is up and your phone is not on silent, then try again.'; b.disabled=false; return; }
+              msg.textContent=S.playsLeft?'You can play it one more time.':'You have heard it twice. Choose the best answer.'; b.disabled=!S.playsLeft; b.textContent=S.playsLeft?'Play it again':'Play the recording';
+            });
+          });
         };
       }
       ask({part:kind==='reading'?'Reading':'Listening',level:lv,q:q.q,o:q.o,text:text,after:after,head:'<p class="pt-k">'+(kind==='reading'?'Read the text, then answer.':'Listen, then answer.')+'</p>',done:function(ok){if(ok)got++;idx++;one();}});
@@ -752,9 +760,15 @@ var BANK = {
     for(var m=0;m<vs.length;m++){if(/^en/i.test(vs[m].lang))return vs[m];}
     return null;
   }
-  function speak(t,lv){
-    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);var v=voice();if(v)u.voice=v;u.lang='en-US';u.rate=lv<=2?0.82:lv<=4?0.92:1;speechSynthesis.speak(u);}catch(e){}
+  function speak(t,lv,done){
+    var started=false, finished=false, end=function(){ if(finished)return; finished=true; if(done)done(started); };
+    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);var v=voice();if(v)u.voice=v;u.lang='en-US';u.rate=lv<=2?0.82:lv<=4?0.92:1;
+      u.onstart=function(){started=true;}; u.onend=end; u.onerror=end;
+      speechSynthesis.speak(u);
+      setTimeout(function(){ if(!started) end(); }, 4000);
+    }catch(e){ end(); }
   }
+
   function listening(){
     part(3,'Listening');
     var lv=clampL(Math.round((S.gv*2+S.rd)/3));
