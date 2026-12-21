@@ -9,7 +9,7 @@ bank=open(T+'/placement_bank.js').read()
 eng=open(T+'/placement_engine.js').read()
 s=s.replace('<title>Teach with us | ESL American Stylee</title>','<title>Placement test | ESL American Stylee</title>')
 s=re.sub(r'<meta name="claude:search" content="[^"]*">','<meta name="claude:search" content="Free adaptive English placement test from A1 to C2: grammar and vocabulary, reading, listening and a writing and speaking sample, with a CEFR result and a next step.">',s)
-s=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="Free English placement test from ESL American Stylee. About ten minutes, adaptive from A1 to C2, covering grammar, vocabulary, reading, listening, writing and speaking.">',s)
+s=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="Free English placement test from ESL American Stylee. About 15 minutes, adaptive from A1 to C2, covering grammar, vocabulary, reading, listening, writing and speaking.">',s)
 s=s.replace('https://eslamericanstylee.com/teachers.html">','https://eslamericanstylee.com/placement.html">',1)
 css='''.pt-sec{padding:8px 0 56px}
 .pt-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(20,41,75,.10);padding:26px clamp(18px,4vw,36px);max-width:760px;scroll-margin-top:90px}

@@ -18,7 +18,19 @@
     C2:'Fine tuning at the top level: accent coaching, high stakes presentations and exam preparation.'
   };
   var KIDS='Our young learner lessons use stories, games and lots of speaking, at the right level for your child.';
-  var GV_N=16;
+  var GV_N=22;
+  /* Scoring: item response model with a guessing floor. An item of level L has difficulty L minus 0.2, so a learner who gets about 80 percent of level L items right lands inside band L (A1 = 1 to 2, ..., C2 = 6 to 7).
+     The ability estimate is the average over a grid (EAP), with a prior centered on the learner's self-rating. */
+  var IRT_A=1.7, IRT_C=0.22, GRID=[]; for(var g=0.5;g<=6.95;g+=0.05) GRID.push(g);
+  function pOk(t,b){return IRT_C+(1-IRT_C)/(1+Math.exp(-IRT_A*(t-b)));}
+  function eap(resp,center){
+    var num=0,den=0;
+    GRID.forEach(function(t){var lp=-((t-center)*(t-center))/(2*1.5*1.5);
+      resp.forEach(function(r){var q=pOk(t,r[0]);lp+=Math.log(r[1]?q:1-q);});
+      var w=Math.exp(lp);num+=w*t;den+=w;});
+    return num/den;
+  }
+  function lvl(t){return clampL(Math.floor(t));}
   var $=function(id){return document.getElementById(id);};
   var S={};
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -30,8 +42,9 @@
   function part(n,label){$('ptPart').textContent='Part '+n+' of 4: '+label;}
 
   function begin(){
-    S={who:$('ptWho').value,theta:parseFloat($('ptGuess').value),step:1,used:{},gvHist:[],log:[],canHear:('speechSynthesis' in window)};
-    if(S.who==='child') S.theta=Math.min(S.theta,2.5);
+    S={who:$('ptWho').value,theta:parseFloat($('ptGuess').value)+0.3,used:{},gvHist:[],resp:[],gvResp:[],rdResp:[],lsResp:[],log:[],canHear:('speechSynthesis' in window)};
+    if(S.who==='child') S.theta=Math.min(S.theta,3);
+    S.start=S.theta;
     $('ptStart').hidden=true;$('ptRun').hidden=false;
     nextGV();
   }
@@ -74,22 +87,15 @@
   function nextGV(){
     if(S.gvHist.length>=GV_N){S.gv=gvLevel();return interlude(2,'Nice work. Part 1 is done.','Next, you will read a short text and answer two questions about it. Take your time and read it carefully.','Start reading',reading);}
     part(1,'Grammar and vocabulary');
-    var lv=clampL(Math.round(S.theta)), it=pickItem(lv); S.used[it._i]=1;
+    var lv=clampL(Math.floor(S.theta)), it=pickItem(lv); S.used[it._i]=1;
     ask({part:'Grammar and vocabulary',level:it.l,q:it.q,o:it.o,head:'<p class="pt-k">'+it.k+'</p>',done:function(ok){
-      S.theta=Math.max(0.6,Math.min(6.9,S.theta+(ok?S.step*0.7:-S.step)));
-      S.step=Math.max(0.35,S.step*0.85);
+      var r=[it.l-0.2,ok?1:0]; S.gvResp.push(r); S.resp.push(r);
+      S.theta=eap(S.resp,S.start);
       S.gvHist.push({l:it.l,ok:ok,theta:S.theta});
       nextGV();
     }});
   }
-  function gvLevel(){
-    /* estimate: highest level where the learner answered at least 60 percent of the items seen correctly, smoothed with the final position of the ladder */
-    var by={};S.gvHist.forEach(function(h){by[h.l]=by[h.l]||{n:0,c:0};by[h.l].n++;if(h.ok)by[h.l].c++;});
-    var best=0;for(var l=1;l<=6;l++){if(by[l]&&by[l].c/by[l].n>=0.6)best=l;}
-    var tail=S.gvHist.slice(-5).reduce(function(s,h){return s+h.theta;},0)/Math.min(5,S.gvHist.length);
-    var est=best?(best*0.5+tail*0.5):tail;
-    return Math.max(1,Math.min(6.4,est));
-  }
+  function gvLevel(){ return eap(S.gvResp,S.start); }
 
   /* Part 2 and 3: one passage at the estimated level, two questions; the level moves after the passage */
   function passage(kind,lv,cb){
@@ -113,17 +119,17 @@
           });
         };
       }
-      ask({part:kind==='reading'?'Reading':'Listening',level:lv,q:q.q,o:q.o,text:text,after:after,head:'<p class="pt-k">'+(kind==='reading'?'Read the text, then answer.':'Listen, then answer.')+'</p>',done:function(ok){if(ok)got++;idx++;one();}});
+      ask({part:kind==='reading'?'Reading':'Listening',level:lv,q:q.q,o:q.o,text:text,after:after,head:'<p class="pt-k">'+(kind==='reading'?'Read the text, then answer.':'Listen, then answer.')+'</p>',done:function(ok){if(ok)got++;var r=[lv-0.2,ok?1:0];S.resp.push(r);(kind==='reading'?S.rdResp:S.lsResp).push(r);S.theta=eap(S.resp,S.start);idx++;one();}});
     }
     if(kind==='listening') S.playsLeft=2;
     one();
   }
   function reading(){
     part(2,'Reading');
-    var lv=clampL(Math.round(S.gv));
-    passage('reading',lv,function(l,got){ S.rd=got===2?l+0.4:got===1?l-0.3:l-1; S.rdRaw=l+': '+got+' of 2';
+    var lv=clampL(Math.floor(S.theta));
+    passage('reading',lv,function(l,got){ S.rd=eap(S.rdResp,S.gv); S.rdRaw=l+': '+got+' of 2';
       if(S.canHear) interlude(3,'Great. Now let\'s listen.','You will hear a short recording and answer two questions. Turn your sound on, and remember that you can play it twice.','Start listening',listening);
-      else interlude(4,'Almost done.','One last, optional step: a few sentences in writing, and a short recording if you like. It helps your teacher plan your first lesson.','Continue',writing); });
+      else interlude(4,'Almost done.','One last step: a few sentences in writing and a short spoken answer. Your teacher scores these personally.','Continue',writing); });
   }
   function voice(){
     var vs=speechSynthesis.getVoices()||[], pref=['Samantha','Alex','Google US English','Microsoft Aria','Microsoft Jenny','Microsoft Guy','Allison','Ava','Tom'];
@@ -143,16 +149,12 @@
 
   function listening(){
     part(3,'Listening');
-    var lv=clampL(Math.round((S.gv*2+S.rd)/3));
-    passage('listening',lv,function(l,got){ S.ls=got===2?l+0.4:got===1?l-0.3:l-1; S.lsRaw=l+': '+got+' of 2'; interlude(4,'Almost done.','One last, optional step: a few sentences in writing, and a short recording if you like. It helps your teacher plan your first lesson.','Continue',writing); });
+    var lv=clampL(Math.floor(S.theta));
+    passage('listening',lv,function(l,got){ S.ls=eap(S.lsResp,S.gv); S.lsRaw=l+': '+got+' of 2'; interlude(4,'Almost done.','One last step: a few sentences in writing and a short spoken answer. Your teacher scores these personally.','Continue',writing); });
   }
 
   /* Part 4: writing and an optional speaking recording, sent to the teacher, not scored automatically */
-  function provisional(){
-    var parts=[[S.gv,0.5],[S.rd,0.25]]; if(S.ls!=null)parts.push([S.ls,0.25]);
-    var w=0,s=0;parts.forEach(function(p){s+=p[0]*p[1];w+=p[1];});
-    return Math.max(1,Math.min(6,s/w));
-  }
+  function provisional(){ return Math.max(1,Math.min(6.95,eap(S.resp,S.start))); }
   function writing(){
     part(4,'Writing and speaking');
     var lv=Math.floor(provisional()+0.25), p, sp, minW;
@@ -205,8 +207,8 @@
   }
 
   function finish(){
-    var lv=provisional(), base=Math.floor(lv+0.15), cefr=CEFR[clampL(base)];
-    var strong=(lv-base)>=0.6&&base<6;
+    var lv=provisional(), base=lvl(lv), cefr=CEFR[base];
+    var strong=(lv-base)>=0.75&&base<6;
     S.result={level:cefr,label:NAMES[cefr]+(strong?', moving toward '+CEFR[base+1]:''),score:lv};
     $('ptRun').hidden=true;
     var d=$('ptDone');d.hidden=false;
@@ -231,8 +233,8 @@
   }
   function summary(){
     var L=['ESL American Stylee placement test result','','Name: '+S.name,'Estimated level: '+S.result.level+' ('+S.result.label+')',
-      'Grammar and vocabulary: '+CEFR[clampL(Math.floor(S.gv+0.15))],'Reading: '+CEFR[clampL(Math.floor(S.rd+0.15))]];
-    if(S.ls!=null)L.push('Listening: '+CEFR[clampL(Math.floor(S.ls+0.15))]);
+      'Grammar and vocabulary: '+CEFR[lvl(S.gv)],'Reading: '+CEFR[lvl(S.rd)]];
+    if(S.ls!=null)L.push('Listening: '+CEFR[lvl(S.ls)]);
     L.push('Writing: scored by your teacher',S.noRec?'Speaking: scored in your first lesson':'Speaking: scored by your teacher');
     L.push('','What this means: '+DESC[S.result.level],'','Your next step: '+(S.who==='child'?KIDS:NEXT[S.result.level]),'',
       'Book a $5 demo lesson: https://eslamericanstylee.net/#demo','eslamericanstylee.com','','This test gives an estimate, not an official certificate. Your teacher confirms your level in your first lesson.');
@@ -254,7 +256,7 @@
     top();
   }
   function pending(name){var t=(name==='Speaking'&&S.noRec)?'First lesson':'Pending';return '<div class="pt-sk pt-pend"><span>'+name+'</span><div class="pt-skbar"><i style="width:0"></i></div><b>'+t+'</b></div>';}
-  function skill(name,v){var l=CEFR[clampL(Math.floor(v+0.15))];var pct=Math.round(Math.max(6,Math.min(100,(v-0.4)/6*100)));
+  function skill(name,v){var l=CEFR[lvl(v)];var pct=Math.round(Math.max(6,Math.min(100,(v-0.4)/6*100)));
     return '<div class="pt-sk"><span>'+name+'</span><div class="pt-skbar"><i style="width:'+pct+'%"></i></div><b>'+l+'</b></div>';}
   function note(t){S.sendMsg=t;var o=$('psOut');if(o)o.textContent=t;}
   function showFallback(){
