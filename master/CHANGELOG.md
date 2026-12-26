@@ -147,3 +147,9 @@ Earlier (from the other chat, before this zip)
 - Dead WeChat, LINE and social links removed. Screenshot placeholder removed.
 - Samples rebuilt around three real lessons, names removed, watermarked.
 - Formspree considered; Netlify Forms chosen instead because the site is on Netlify.
+
+## 2026-12-26
+- Netlify linked to GitHub (americanstylee/eslamericanstylee-site, branch main, folder public). Every push now goes live automatically.
+- Netlify form detection turned on (placement test and contact form submissions now captured).
+- Teacher application replaced with a Google Form in the school account; Apply button opens it.
+- About page photos restored (13 files in photos/).
