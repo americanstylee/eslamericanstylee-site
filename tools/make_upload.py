@@ -1,13 +1,11 @@
 """Build the interim upload of eslamericanstylee.com (December 2026).
-The master copy in master/ keeps the links to the new booking site (eslamericanstylee.net).
-This script writes public/ with every booking button pointed at Alex's Google Calendar
+The master copy in /home/claude/site keeps the links to the new booking site (eslamericanstylee.net).
+This script writes /home/claude/upload/site with every booking button pointed at Alex's Google Calendar
 booking page, and the booking-site menu items and logins hidden, until the booking site is live."""
 import os, re, shutil, glob, sys
 
-import pathlib
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = str(ROOT / 'master')
-OUT = str(ROOT / 'public')
+SRC = '/home/claude/site'
+OUT = '/home/claude/upload/site'
 CAL = 'https://calendar.app.google/tejhiKfRe3haDLKz9'
 NET = 'https://eslamericanstylee.net/'
 
@@ -16,7 +14,8 @@ os.makedirs(OUT)
 for f in os.listdir(SRC):
     if f in ('net', '.git', 'BUILD_RULES.md', 'CHANGELOG.md'):
         continue
-    shutil.copy2(os.path.join(SRC, f), os.path.join(OUT, f))
+    s_, d_ = os.path.join(SRC, f), os.path.join(OUT, f)
+    (shutil.copytree(s_, d_) if os.path.isdir(s_) else shutil.copy2(s_, d_))
 
 TEXT = [
     # booking page and the "how booking works" block
@@ -59,6 +58,7 @@ def links(s):
     s = s.replace('<a class="net" href="https://eslamericanstylee.net/">Find a teacher</a>', '')
     s = s.replace('<a href="https://eslamericanstylee.net/login.html">Teacher and student login</a>', '')
     s = s.replace('Already on the team? <a href="https://eslamericanstylee.net/login.html">Teacher login</a>. ', '')
+    s = s.replace('\n    <p class="payline">Already on the team? <a href="https://eslamericanstylee.net/login.html">Teacher login</a>.</p>', '')
     # the school page's team call to action goes to contact
     s = s.replace('<a class="btn red" href="https://eslamericanstylee.net/#demo">Choose a teacher for a $5 demo</a>',
                   '<a class="btn red" href="contact.html">Ask us to match a teacher</a>')

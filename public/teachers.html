@@ -384,6 +384,10 @@ html[data-font="c"]{--fh:'Archivo','Arial Narrow',Arial,sans-serif;--fb:'Inter',
 .team .btn{margin:0 8px 8px 0}
 .note-box{border:1.5px dashed var(--teal);border-radius:12px;padding:14px 16px;background:#F2FAFB;color:var(--text);font-size:15px;margin-top:18px}
 .apply .cform{margin:0;max-width:760px}
+.apply .applylist{margin:14px 0 22px;padding-left:22px;max-width:760px;line-height:1.6}
+.apply .applylist li{margin:6px 0}
+.apply .applybtn{margin:0 0 18px}
+.apply .payline a{color:inherit;text-decoration:underline}
 .apply .cform .out .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .apply .cform .out{margin-top:14px;color:#E6DCCF;font-size:14px}
 .apply .cform .out a:not(.btn){color:#FFD7B8}
@@ -459,30 +463,14 @@ html[data-font="c"]{--fh:'Archivo','Arial Narrow',Arial,sans-serif;--fb:'Inter',
 <section class="apply" id="apply">
   <div class="wrap">
     <h2>Apply.</h2>
-    <p class="sub">Your introduction video is the most important part: one to two minutes, camera on, speaking naturally. Send it by email with your CV or resume (PDF or Word). If you use Gmail, a large video is shared as a Google Drive link automatically. You can also share the video from Google Drive with americanstylee@eslamericanstylee.com.</p>
-    <form class="cform" id="applyForm" novalidate>
-      <div class="row">
-        <div><label for="a-name">Full name</label><input id="a-name" name="name" required autocomplete="name"></div>
-        <div><label for="a-email">Email</label><input id="a-email" name="email" type="email" required autocomplete="email"></div>
-      </div>
-      <div class="row">
-        <div><label for="a-wa">WhatsApp number</label><input id="a-wa" name="whatsapp" autocomplete="tel" placeholder="+63"></div>
-        <div><label for="a-city">City and country</label><input id="a-city" name="city" autocomplete="country-name"></div>
-      </div>
-      <div class="row">
-        <div><label for="a-years">Years teaching English</label><input id="a-years" name="years_teaching" inputmode="numeric"></div>
-        <div><label for="a-study">Years studying English</label><input id="a-study" name="years_studying" inputmode="numeric"></div>
-      </div>
-      <div class="row">
-        <div><label for="a-cert">Teaching certificate</label><select id="a-cert" name="certificate"><option>None yet</option><option>TEFL</option><option>TESOL</option><option>CELTA</option><option>Education degree</option><option>Other</option></select></div>
-        <div><label for="a-hours">When can you teach?</label><input id="a-hours" name="availability" placeholder="Weekday evenings, Philippine time"></div>
-      </div>
-      <label for="a-video">Introduction video link (optional, if it is already online)</label><input id="a-video" name="video" type="url" placeholder="https://">
-      <label for="a-why">Why do you want to teach with us?</label><textarea id="a-why" name="why"></textarea>
-      <button class="btn red" type="submit">Get my application ready</button>
-      <div class="out" id="applyOut" role="status"></div>
-    </form>
-    <p class="payline">Questions: americanstylee@eslamericanstylee.com</p>
+    <p class="sub">The application takes about ten minutes and opens in Google Forms. Please have these ready before you start:</p>
+    <ul class="applylist">
+      <li>Your CV or resume, as a PDF or Word file</li>
+      <li>A one to two minute introduction video, camera on, speaking naturally. This is the most important part of your application.</li>
+      <li>A Google account to sign in with, which Google requires for file uploads</li>
+    </ul>
+    <p class="applybtn"><a class="btn red" href="https://docs.google.com/forms/d/e/1FAIpQLSenKg8XdIQbpiaDABXEdS2OCrAJ27doSdd7n6YHyDtvOgwlkA/viewform" target="_blank" rel="noopener">Start my application</a></p>
+    <p class="payline">You will receive a copy of your application by email, and we reply personally within a few working days. Questions: <a href="mailto:americanstylee@eslamericanstylee.com">americanstylee@eslamericanstylee.com</a></p>
   </div>
 </section>
 <section class="soon">
@@ -513,32 +501,6 @@ html[data-font="c"]{--fh:'Archivo','Arial Narrow',Arial,sans-serif;--fb:'Inter',
   try{ pick=parseInt(localStorage.getItem('esl-logo')||'0',10); if(isNaN(pick))pick=0; localStorage.setItem('esl-logo',String((pick+1)%3)); }catch(e){}
   document.body.setAttribute('data-logo',pick);
   var u=document.querySelector('.hero-logo use'); if(u) u.setAttribute('href','#logo'+pick);
-})();
-</script>
-<script>
-(function(){
-  var f=document.getElementById('applyForm'); if(!f) return;
-  var out=document.getElementById('applyOut'), to='americanstylee@eslamericanstylee.com';
-  f.addEventListener('submit',function(e){
-    e.preventDefault();
-    var v=function(id){var el=document.getElementById(id);return el?el.value.trim():'';};
-    if(!v('a-name')||!v('a-email')){out.textContent='Please fill in your name and email.';return;}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('a-email'))){out.textContent='Please check your email address.';return;}
-    var lines=['Teacher application','','Name: '+v('a-name'),'Email: '+v('a-email'),'WhatsApp: '+v('a-wa'),'City and country: '+v('a-city'),
-      'Years teaching English: '+v('a-years'),'Years studying English: '+v('a-study'),'Certificate: '+v('a-cert'),'Availability: '+v('a-hours'),
-      'Introduction video link: '+(v('a-video')||'attached to this email'),'','Why I want to teach with you:',v('a-why'),'',
-      'Before sending, attach:','1. Your CV or resume (PDF or Word)','2. Your introduction video (one to two minutes). In Gmail, a large video becomes a Google Drive link automatically.'];
-    var su='Teacher application: '+v('a-name'), body=lines.join('\n');
-    var gm='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(to)+'&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
-    var mt='mailto:'+to+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(body);
-    out.innerHTML='<p><strong>Your application is ready.</strong> Choose how to send it, then attach your CV and your video before you press send.</p>'+
-      '<p class="sendrow"><a class="btn red" target="_blank" rel="noopener" href="'+gm+'">Send with Gmail</a> <a class="btn line" href="'+mt+'">Use my email app</a> <button class="btn line" type="button" id="copyApp">Copy my details</button></p>'+
-      '<p>Or email <a href="mailto:'+to+'">'+to+'</a> and paste your details.</p>';
-    var c=document.getElementById('copyApp');
-    c.addEventListener('click',function(){var t=su+'\n\n'+body;var done=function(){c.textContent='Copied';};
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){prompt('Copy your details:',t);});}else{prompt('Copy your details:',t);}});
-    out.scrollIntoView({behavior:'smooth',block:'nearest'});
-  });
 })();
 </script>
 <script>
